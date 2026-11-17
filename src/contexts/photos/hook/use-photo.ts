@@ -3,6 +3,7 @@ import { api, fetCher } from "../../../helpers/api";
 import type { Photo } from "../models/photo";
 import type { PhotoNewFormSchema } from "../schemas";
 import { toast } from "sonner";
+import usePhotoAlbums from "./use-photo-albums";
 
 interface PhotoDetailResponse extends Photo {
     nextPhotoId?: string;
@@ -16,6 +17,7 @@ export default function usePhoto(id?: string) {
         enabled: !!id
     });
     const queryClient = useQueryClient();
+    const { managePhotoAlbums } = usePhotoAlbums();
 
     async function createPhoto(payload: PhotoNewFormSchema) {
         try {
@@ -33,9 +35,7 @@ export default function usePhoto(id?: string) {
                 });
 
             if (payload.albumsIds && payload.albumsIds.length > 0) {
-                await api.put(`/photos/${photo.id}/albums`, {
-                    albumsIds: payload.albumsIds
-                });
+                await managePhotoAlbums(photo.id, payload.albumsIds);
             }
 
             queryClient.invalidateQueries({ queryKey: ["photos"] });

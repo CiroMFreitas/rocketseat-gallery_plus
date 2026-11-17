@@ -1,7 +1,9 @@
+import React from "react";
 import Divider from "../../../components/divider";
 import InputCheckbox from "../../../components/input-checkbox";
 import Skeleton from "../../../components/skeleton";
 import Text from "../../../components/text";
+import usePhotoAlbums from "../../photos/hook/use-photo-albums";
 import type { Photo } from "../../photos/models/photo";
 import type { Album } from "../models/album";
 
@@ -16,6 +18,9 @@ export default function AlbumsListSelectable({
     albums,
     photo
 }: AlbumsListSelectableProps) {
+    const { managePhotoAlbums } = usePhotoAlbums();
+    const [isUpdatingPhoto, setIsUpdatingPhoto] = React.useTransition();
+
     function isChecked(albumId: string) {
         return photo?.albums?.some((album) => album.id === albumId)
     }
@@ -31,12 +36,14 @@ export default function AlbumsListSelectable({
             albumsIds = [...photo.albums.map(album => album.id), albumId]
         }
 
-        console.log(albumsIds)
+        setIsUpdatingPhoto(async () => {
+            await managePhotoAlbums(photo.id, albumsIds);
+        });
     }
 
     return (
         <ul className="flex flex-col gap-4">
-            {!loading && albums?.length > 0 && albums.map((album, index) => (
+            {!loading && photo && albums?.length > 0 && albums.map((album, index) => (
                 <li>
                     <div key={album.id} className="flex items-center justify-between gap-1">
                         <Text variant="paragraph-large" className="truncate">
@@ -46,7 +53,8 @@ export default function AlbumsListSelectable({
                         <InputCheckbox
                             variant="default"
                             defaultChecked={isChecked(album.id)}
-                            onClick={() => handlePhotoOnAlbums(album.id)}
+                            onChange={() => handlePhotoOnAlbums(album.id)}
+                            disabled={isUpdatingPhoto}
                         />
                     </div>
 
